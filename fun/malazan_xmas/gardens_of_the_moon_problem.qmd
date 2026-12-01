@@ -1,0 +1,245 @@
+---
+title: "The Gardens of the Moon Problem"
+subtitle: "A Funnel Analysis of a Ten-Book Fantasy Series"
+author:
+    - name: Nathaniel Forde
+      affiliations:
+        - Data Science @ PandaDoc
+        - and Open Source Contributor @ PyMC
+format:
+  revealjs:
+    theme: [default, custom.scss, clean.scss]
+    slide-number: true
+    hash-type: number
+    center: true
+    transition: fade
+    code-line-numbers: false
+    highlight-style: github
+    fig-align: center
+    footer: "The Gardens of the Moon Problem | Christmas Party 2026"
+    width: 1280
+    height: 720
+embed-resources: true
+---
+
+## The Question {.smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+A friend asks me what to read over Christmas.
+
+::: {.fragment .fade-in}
+My answer is *The Malazan Book of the Fallen*: ten books, about three million words, and genuinely excellent.
+:::
+
+::: {.fragment .fade-in}
+It is very difficult to recommend because book one, *Gardens of the Moon*, opens mid-war, introduces dozens of characters at once and explains very little.
+:::
+
+::: {.fragment .fade-in}
+Then book two moves to a different continent with a largely new cast. The early books jump between continents and appear to drop characters. It is unforgiving to a new reader.
+:::
+
+::: {.fragment .fade-in}
+So the question is [__P(my friend finishes | I recommend it)__]{.blue}.
+:::
+:::
+::: {.column width="45%"}
+![](images/malazan_covers.jpg)
+:::
+::::
+
+::: {.notes}
+Set up the decision. I want to recommend something with a large payoff at the end and a known problem at the start. Note the second problem too: book two restarts on a new continent, so a reader who has just learned book one's cast has to learn a new one. That matters later. This is a funnel problem, and the rest of the talk treats it as one.
+:::
+
+
+## The Series as a Funnel {.smaller}
+### Each book is a decision to continue
+
+:::: {.columns}
+::: {.column width="60%"}
+![](images/funnel_counts.png)
+:::
+::: {.column width="40%"}
+| Stage | Malazan |
+|---|---|
+| 1. Onboarding | *Gardens of the Moon* |
+| 2–9. Funnel steps | Books 2–9 |
+| 10. Checkout | *The Crippled God* |
+
+Users reaching a stage = number of Goodreads ratings.
+
+::: {.fragment .fade-in}
+- **146,568** users reached onboarding and **89,296** reached book two: a **39%** drop at the first step.
+:::
+::: {.fragment .fade-in}
+- **24.6%** reached checkout. That is end-to-end conversion.
+:::
+:::
+::::
+
+::: {.notes}
+The stages are the books: onboarding, eight funnel steps, checkout. We count users at each stage by Goodreads ratings. The largest loss is at the first step, and about one in four users who start reach checkout. Next: how users feel at each stage, and how many say so.
+:::
+
+
+## The Engagement Map {.smaller}
+### CSAT against feedback rate at each stage
+
+:::: {.columns}
+::: {.column width="60%"}
+![](images/engagement_map.png)
+:::
+::: {.column width="40%"}
+| Metric | Goodreads measure |
+|---|---|
+| CSAT | Average rating |
+| Feedback rate | Reviews ÷ ratings |
+
+::: {.fragment .fade-in}
+- **Onboarding:** highest feedback rate (7.6%), lowest CSAT (3.94).
+:::
+::: {.fragment .fade-in}
+- **Checkout:** CSAT 4.53, feedback rate 5.7%.
+:::
+::: {.fragment .fade-in}
+- **Middle steps:** CSAT 4.3–4.5, feedback rates 4–5%. Satisfied users there rarely leave feedback.
+:::
+::: {.fragment .fade-in}
+- CSAT rises along the funnel partly because the users who stay are the ones who rate highly.
+:::
+:::
+::::
+
+::: {.notes}
+Two metrics at every stage: CSAT is the average rating, feedback rate is reviews over ratings. Onboarding gets the most feedback and the lowest satisfaction; plausibly many of those reviews explain why people stopped, though counts alone can't confirm it. Checkout is satisfied and engaged. The middle is satisfied and quiet. The CSAT rise from 3.94 to 4.53 is partly selection, the same caution that applies to CSAT from long-tenured customers. Quadrants split at the series medians, so "detractor" is relative. Next: is the onboarding drop unusual?
+:::
+
+
+## A Hierarchical Model of Step Conversion {.smaller}
+
+:::: {.columns}
+::: {.column width="65%"}
+```{.python code-line-numbers="|1-4|5-8|9-12|13-15"}
+with pm.Model(coords=coords) as attrition_model:
+    # --- funnel-wide conversion ---
+    mu = pm.Normal("mu", 0, 1)
+    sigma = pm.HalfNormal("sigma", 0.5)
+    # --- step-specific deviations ---
+    delta = pm.Normal("delta", 0, 1, dims="transition")
+    log_r = pm.Deterministic("log_r", mu + sigma * delta)
+    r = pm.Deterministic("retention", pm.math.exp(log_r))
+    # --- likelihood ---
+    alpha = pm.Exponential("alpha", 0.01)
+    pm.NegativeBinomial("n_next", mu=n_prev * r, alpha=alpha,
+                        observed=n_next, dims="transition")
+    # --- a new, typical step ---
+    typical = pm.Deterministic("typical_retention",
+        pm.math.exp(mu + sigma * pm.Normal("z_new", 0, 1)))
+```
+:::
+::: {.column width="35%"}
+$$\log r_k = \mu + \color{blue}{\delta_k}$$
+$$\delta_k \sim N(0, \sigma)$$
+$$n_{k+1} \sim \text{NegBin}(n_k \, r_k, \alpha)$$
+
+<br>
+
+$r_k$: the share of users at step $k$ who reach step $k+1$.
+
+Each step's rate is estimated relative to the funnel-wide average. A step only shows up as an outlier if the data support it.
+:::
+::::
+
+::: {.notes}
+Partial pooling: every step shares a funnel-wide average and can deviate from it. That is the right structure for asking whether one step is unusual. The negative binomial allows book ten to have more ratings than book nine, which it does.
+:::
+
+
+## A Hierarchical Model of Step Conversion {.smaller}
+### Independent vs hierarchical estimates
+
+:::: {.columns}
+::: {.column width="65%"}
+![](images/retention_shrinkage.png)
+:::
+::: {.column width="35%"}
+::: {.fragment .fade-in}
+- Grey: each step on its own. Colour: the hierarchical model, with a funnel average of **0.86**.
+:::
+::: {.fragment .fade-in}
+- Steps move towards the average and intervals narrow. Onboarding: **0.63 → 0.75**. Last step: **1.05 → 0.94**.
+:::
+::: {.fragment .fade-in}
+- Even so: **81%** probability onboarding is below a typical step, **64%** that it is the worst.
+:::
+::: {.fragment .fade-in}
+- Onboarding is worse than typical; the rest of the funnel retains well.
+:::
+:::
+::::
+
+::: {.notes}
+Grey bars fit each step independently with the same likelihood; coloured bars are the hierarchical model. The arrows are partial pooling: extreme steps are pulled towards the funnel average and intervals tighten. Onboarding is pulled the furthest, and the model still flags it, so the drop is not just the cost of a long funnel. If asked why we don't pool CSAT the same way: assuming ratings spread normally on the 1–5 scale, each book's mean has a standard error of at most about 0.01 against a spread of 0.17 between books, so pooling wouldn't move them. Next: what we should and should not report.
+:::
+
+
+## Conclusion {.smaller}
+### Start at the Second Onboarding
+
+:::: {.columns}
+::: {.column width="55%"}
+::: {.fragment .fade-in}
+- **Users don't pool.** Onboarding is the weakest step even after partial pooling. Report the raw **39%** drop, not the pooled **0.75**: pooling says how sure we are a step is weak, not that it is less weak.
+:::
+::: {.fragment .fade-in}
+- **From book one, 27%** reach checkout (94% HDI: 10%–46%).
+:::
+::: {.fragment .fade-in}
+- **Book two is a second onboarding.** It moves to a new continent with a largely new cast, and it has the second-lowest CSAT (**4.28**) and the second-largest drop (**20%**).
+:::
+:::
+::: {.column width="45%"}
+::: {.fragment .fade-in}
+**What I'd tell my friend**
+
+::: {style="font-size: 1.35em; margin: 0.4em 0 0.6em 0;"}
+[*"Start with Deadhouse Gates. Read Gardens of the Moon before Memories of Ice."*]{.blue}
+:::
+
+One onboarding instead of two. Goodreads can't estimate the effect, because people who start at book two chose to. It's a hypothesis from the funnel's structure, and the experiment I'd run.
+:::
+:::
+::::
+
+::: {.notes}
+Three findings, one recommendation. First, don't quote the pooled number for onboarding: users left at the raw rate. Second, starting at book one, about one in four reach the end. Third, book two restarts the reader on a new continent and on every metric it's the second-worst stage, so it behaves like a second onboarding. Hence the recommendation: start there, and go back to Gardens of the Moon before book three, which returns to its continent and cast. Erikson's own preface to the 2007 reissue warned readers they'd love it or hate it with no middle ground; the data agree, and say the hating happens at the onboarding stages. Then the black slide.
+:::
+
+
+## {background-color="black" background-image="images/gardens.jpg" background-size="cover" background-position="center 58%" background-opacity="0.35"}
+
+::: {style="color: white; font-size: 1.6em; font-weight: bold; text-align: center; margin-top: 150px; text-shadow: 0 2px 12px black;"}
+"Gardens of the Moon is not a bad product.
+
+It is bad onboarding."
+:::
+
+
+## Thank You
+
+:::: {.columns}
+::: {.column width="62%"}
+:::{.callout-tip}
+## Code or it didn't Happen
+- Companion notebook: [gardens_of_the_moon_problem.ipynb](https://github.com/NathanielF/NathanielF.github.io/blob/master/fun/malazan_xmas/notebook/gardens_of_the_moon_problem.ipynb)
+- Data: [Goodreads, *Malazan Book of the Fallen* series page](https://www.goodreads.com/series/43493-malazan-book-of-the-fallen) (read 1 December 2026)
+- PyMC: [pymc.io](https://www.pymc.io)
+- Steven Erikson (1999; reissued with a new preface 2007), *Gardens of the Moon*
+:::
+:::
+::: {.column width="38%"}
+![](images/complete.avif){width="75%"}
+:::
+::::

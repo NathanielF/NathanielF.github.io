@@ -18,8 +18,21 @@
               "icon": "lucide-book-up",
               "title": "Release Notes 1.13.7"
             }
+          },
+          {
+            "id": "a3fa6105a736f584",
+            "type": "leaf",
+            "state": {
+              "type": "release-notes",
+              "state": {
+                "currentVersion": "1.15.1"
+              },
+              "icon": "lucide-book-up",
+              "title": "Release Notes 1.15.1"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -166,7 +179,7 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "ad2e84605f534b70",
+  "active": "a3fa6105a736f584",
   "lastOpenFiles": [
     "Untitled.md",
     "Public/Philosophy/Causal Locutions as Norms Under Construction.html",
