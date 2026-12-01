@@ -5,7 +5,7 @@ author:
     - name: Nathaniel Forde
       affiliations:
         - Data Science @ PandaDoc
-        - and Open Source Contributor @ PyMC
+        - and an glutton for punishment
 format:
   revealjs:
     theme: [default, custom.scss, clean.scss]
@@ -20,6 +20,7 @@ format:
     width: 1280
     height: 720
 embed-resources: true
+image: images/gardens.jpg
 ---
 
 ## The Question {.smaller}
