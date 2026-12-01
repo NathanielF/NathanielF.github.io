@@ -21,7 +21,7 @@
         "http.server",
         "8766",
         "--directory",
-        "fun/malazan_xmas"
+        "docs/talks/malazan_xmas"
       ],
       "port": 8766
     }

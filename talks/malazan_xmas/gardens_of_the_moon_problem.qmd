@@ -21,6 +21,9 @@ format:
     height: 720
 embed-resources: true
 image: images/gardens.jpg
+description: "A funnel analysis of a ten-book fantasy series: hierarchical models of Goodreads ratings, and why I'd start with book two."
+date: "2026-12-01"
+categories: [bayesian, PyMC, hierarchical models, funnel analysis]
 ---
 
 ## The Question {.smaller}
@@ -234,7 +237,7 @@ It is bad onboarding."
 ::: {.column width="62%"}
 :::{.callout-tip}
 ## Code or it didn't Happen
-- Companion notebook: [gardens_of_the_moon_problem.ipynb](https://github.com/NathanielF/NathanielF.github.io/blob/master/fun/malazan_xmas/notebook/gardens_of_the_moon_problem.ipynb)
+- Companion notebook: [gardens_of_the_moon_problem.ipynb](https://github.com/NathanielF/NathanielF.github.io/blob/master/talks/malazan_xmas/notebook/gardens_of_the_moon_problem.ipynb)
 - Data: [Goodreads, *Malazan Book of the Fallen* series page](https://www.goodreads.com/series/43493-malazan-book-of-the-fallen) (read 1 December 2026)
 - PyMC: [pymc.io](https://www.pymc.io)
 - Steven Erikson (1999; reissued with a new preface 2007), *Gardens of the Moon*
