@@ -1,0 +1,20 @@
+name: mrr_rollup
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pymc>=5.25
+  - numpyro
+  - jax
+  - arviz
+  - numpy
+  - scipy
+  - pandas
+  - xarray
+  - h5netcdf
+  - h5py
+  - matplotlib
+  - seaborn
+  - ipykernel
+  - nbconvert
+  - pytest
