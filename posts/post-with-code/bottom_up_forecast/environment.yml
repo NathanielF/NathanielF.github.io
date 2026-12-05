@@ -15,6 +15,7 @@ dependencies:
   - h5py
   - matplotlib
   - seaborn
+  - python-graphviz
   - ipykernel
   - nbconvert
   - pytest

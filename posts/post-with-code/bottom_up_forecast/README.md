@@ -18,6 +18,7 @@ The post's front matter uses `jupyter: mrr_rollup`.
 PY=~/mambaforge/envs/mrr_rollup/bin/python
 $PY -m pytest tests -q              # fast checks, no MCMC
 $PY run_backtest.py                 # 4 MCMC fits -> outputs/backtest_*.csv
+$PY run_scenario.py                 # 1 MCMC fit + seed study -> outputs/scenario_*.csv
 quarto render bottom_up_forecast.qmd
 ```
 
@@ -36,3 +37,5 @@ The post fits the main model once and caches the posterior at
 | `mrr_rollup/metrics.py` | CRPS, coverage, WAPE, MAPE (NumPy ports of `numpyro_forecast`) |
 | `mrr_rollup/backtest.py` | rolling-origin evaluation |
 | `mrr_rollup/export.py` | Pigment tables: drivers, waterfall quantiles, reconciled scenarios |
+| `mrr_rollup/scenario.py` | the '2026 squeeze' miss-against-plan scenario and seed study |
+| `mrr_rollup/attribution.py` | interventions (parameter or funnel overrides) and Shapley plan-to-actual bridge |

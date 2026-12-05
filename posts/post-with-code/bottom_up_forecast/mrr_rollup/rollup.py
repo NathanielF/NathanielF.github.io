@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 import xarray as xr
+from scipy import stats
 from scipy.special import expit
 
 from .data import ModelData
@@ -94,16 +95,102 @@ def ndr_12(par) -> np.ndarray:
     return (out * wgt).sum(-1) / wgt.sum(-1)
 
 
+def apply_overrides(par: dict, overrides: dict | None) -> dict:
+    """Intervene on parameters before the roll-up.
+
+    Each override is either a value, broadcast to the parameter's per-draw
+    shape, or a function of the current per-draw array. For example,
+    ``{"psi": lambda x: x - 0.3}`` lowers renewal-churn log-odds by 0.3 in every
+    segment. Interventions act on the forecast only. Historical cohort
+    probabilities ``p`` are data-informed draws, so changing ``a`` or ``delta``
+    moves future cohorts, not in-flight ones.
+    """
+    if not overrides:
+        return par
+    out = dict(par)
+    for name, v in overrides.items():
+        if name not in out:
+            raise KeyError(f"Unknown parameter {name!r}; choose from {sorted(out)}")
+        new = v(out[name]) if callable(v) else np.broadcast_to(v, out[name].shape)
+        out[name] = np.array(new, dtype=float)
+    return out
+
+
+def draw_params(idata, n_draws: int = 1000, seed: int = 7) -> dict:
+    """Sample ``n_draws`` posterior draws as a dict of arrays (draw axis first)."""
+    return _posterior_draws(idata, n_draws, np.random.default_rng(seed))
+
+
 def forecast(
     idata,
     d: ModelData,
     funnel_plan: np.ndarray,
     n_draws: int = 1000,
     seed: int = 7,
+    overrides: dict | None = None,
 ) -> Forecast:
-    """Simulate H = len(funnel_plan) months beyond the cutoff for each posterior draw."""
+    """Simulate H = len(funnel_plan) months beyond the cutoff for each posterior draw.
+
+    ``overrides`` applies an intervention to the parameters (see `apply_overrides`).
+    Interventions on volume go through ``funnel_plan``.
+    """
     rng = np.random.default_rng(seed)
-    par = _posterior_draws(idata, n_draws, rng)
+    par = apply_overrides(_posterior_draws(idata, n_draws, rng), overrides)
+    return simulate_forward(par, d, funnel_plan, rng)
+
+
+class _Sampler:
+    """Random draws for the roll-up.
+
+    With ``crn=False`` this uses NumPy's fast samplers. With ``crn=True`` every
+    draw is an inverse-CDF transform of a uniform taken in a fixed order, so two
+    runs with the same seed share their random numbers exactly (common random
+    numbers). A changed churn rate then changes only the draws it touches, which
+    makes intervention effects and attributions paired and low-noise. It is
+    about 10x slower.
+    """
+
+    def __init__(self, rng: np.random.Generator, crn: bool):
+        self.rng, self.crn = rng, crn
+
+    def _u(self, shape):
+        return np.clip(self.rng.random(shape), 1e-12, 1 - 1e-12)
+
+    def binomial(self, n, p):
+        n, p = np.broadcast_arrays(np.asarray(n), np.asarray(p, dtype=float))
+        if not self.crn:
+            return self.rng.binomial(n, p)
+        k = stats.binom.ppf(self._u(n.shape), n, p)
+        return np.where((n > 0) & (p > 0), np.nan_to_num(k), 0).astype(np.int64)
+
+    def gamma(self, shape, scale):
+        shape, scale = np.broadcast_arrays(np.asarray(shape, dtype=float), np.asarray(scale, dtype=float))
+        if not self.crn:
+            return self.rng.gamma(shape, scale)
+        return stats.gamma.ppf(self._u(shape.shape), shape) * scale
+
+    def multinomial(self, n, pvals):
+        if not self.crn:
+            return self.rng.multinomial(n, pvals)
+        out = np.zeros(pvals.shape, dtype=np.int64)
+        remaining, rest = n.astype(np.int64), np.ones(n.shape)
+        for b in range(pvals.shape[-1] - 1):  # sequential conditional binomials
+            pb = np.clip(pvals[..., b] / np.maximum(rest, 1e-12), 0.0, 1.0)
+            out[..., b] = self.binomial(remaining, pb)
+            remaining = remaining - out[..., b]
+            rest = rest - pvals[..., b]
+        out[..., -1] = remaining
+        return out
+
+
+def simulate_forward(par: dict, d: ModelData, funnel_plan: np.ndarray, rng: np.random.Generator,
+                     crn: bool = False) -> Forecast:
+    """Roll the book forward for every parameter draw in ``par``.
+
+    ``crn=True`` uses common random numbers (see `_Sampler`); use it when
+    comparing scenarios draw by draw.
+    """
+    rs = _Sampler(rng, crn)
     H, S = funnel_plan.shape
     B, L, C = len(BILLING), MAX_LAG, d.cutoff
     Dn = par["chi"].shape[0]
@@ -147,37 +234,37 @@ def forecast(
             tau = t - c
             hz = p_all[:, c, :] * w[:, :, tau] / (1 - p_all[:, c, :] * cum_excl[:, :, tau])
             hz = np.clip(hz, 0.0, 1.0)
-            k_new = rng.binomial(at_risk[:, c, :], hz)
+            k_new = rs.binomial(at_risk[:, c, :], hz)
             at_risk[:, c, :] -= k_new
             n_new += k_new
         new_logos[:, h] = n_new
 
         # 2. split by billing term and price
         theta = par["theta"] / par["theta"].sum(-1, keepdims=True)
-        counts = rng.multinomial(n_new, theta)                           # (D, S, B)
+        counts = rs.multinomial(n_new, theta)                            # (D, S, B)
         post = float(t >= d.price_change_month)
         mu = par["nu"][:, :, None] + par["zeta"][:, None, :] + par["pi"][:, :, None] * post
         sig2 = (par["sigma_mrr"] ** 2)[:, :, None]
         mean_one = np.exp(mu + sig2 / 2)
         disp = np.expm1(sig2)
         shape = np.where(counts > 0, counts / disp, 1.0)
-        new_mrr = np.where(counts > 0, rng.gamma(shape, mean_one * disp), 0.0)
+        new_mrr = np.where(counts > 0, rs.gamma(shape, mean_one * disp), 0.0)
         avg_new_mrr[:, h] = (theta * mean_one[:, :, :]).sum(-1)
 
         # 3. existing book: churn, expansion, contraction
         k = t - acq
         hz, monthly, renew = churn_hazard(par, cs, cb, k)
         begin = M.copy()
-        churned = rng.binomial(A, hz)
+        churned = rs.binomial(A, hz)
         churn_mrr = np.where(A > 0, M * churned / np.maximum(A, 1), 0.0)
         A_surv = A - churned
         M_surv = M - churn_mrr
         e = np.exp(par["eps"][:, cs] + par["phi"][:, cs] * np.log(np.maximum(k, 1)))
         shp_e = par["conc_exp"][:, None] * np.maximum(A_surv, 1)
-        exp_rate = rng.gamma(shp_e, e / shp_e)
+        exp_rate = rs.gamma(shp_e, e / shp_e)
         q = np.exp(par["rho"][:, cs] + par["eta"][:, None] * (renew & ~monthly))
         shp_q = par["conc_con"][:, None] * np.maximum(A_surv, 1)
-        con_rate = np.minimum(rng.gamma(shp_q, q / shp_q), 0.95)
+        con_rate = np.minimum(rs.gamma(shp_q, q / shp_q), 0.95)
         live = A_surv > 0
         exp_mrr = np.where(live, M_surv * exp_rate, 0.0)
         con_mrr = np.where(live & (monthly | renew), M_surv * con_rate, 0.0)
