@@ -29,3 +29,6 @@ football_models_with_wyatt/idata/
 football_models_with_wyatt/data/processed/*.csv
 football_models_with_wyatt/data/processed/*.parquet
 football_models_with_wyatt/paper/
+
+# bottom_up_forecast: fitted posteriors are rebuilt by run_backtest.py / run_scenario.py
+posts/post-with-code/bottom_up_forecast/outputs/idata_*.nc
