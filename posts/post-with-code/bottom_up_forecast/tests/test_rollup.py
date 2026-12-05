@@ -105,3 +105,44 @@ def test_default_config_unaffected_by_scenario_switches(sim):
     assert np.abs(a.begin + a.new + a.expansion - a.contraction - a.churn - a["end"]).max() < 1e-6
     promo = sq.new_customers[sq.new_customers.acq_month.between(24, 29) & (sq.new_customers.segment != "PLG")]
     assert (promo.billing == "annual").mean() > 0.8
+
+
+# ---- interventions and attribution ---------------------------------------
+from mrr_rollup.attribution import intervention_effect, variance_bridge  # noqa: E402
+from mrr_rollup.rollup import apply_overrides, draw_params  # noqa: E402
+
+
+def test_apply_overrides(sim, data):
+    par = draw_params(oracle_posterior(sim, data, 5), 5)
+    out = apply_overrides(par, {"psi": lambda x: x - 1.0, "kappa_multi": 0.0})
+    np.testing.assert_allclose(out["psi"], par["psi"] - 1.0)
+    assert np.all(out["kappa_multi"] == 0.0)
+    with pytest.raises(KeyError):
+        apply_overrides(par, {"not_a_param": 1.0})
+
+
+def test_null_intervention_is_exactly_zero(sim, data):
+    plan = funnel_plan(sim, CUTOFF, CUTOFF + H)
+    _, _, delta = intervention_effect(oracle_posterior(sim, data, 20), data, plan, overrides=None, n_draws=20)
+    assert np.all(delta == 0)
+
+
+def test_lower_churn_never_lowers_mrr_with_crn(sim, data):
+    """Paired draws: a churn reduction must raise End MRR in every draw."""
+    plan = funnel_plan(sim, CUTOFF, CUTOFF + H)
+    _, _, delta = intervention_effect(oracle_posterior(sim, data, 30), data, plan,
+                                      overrides={"psi": lambda x: x - 0.5}, n_draws=30)
+    assert np.all(delta[:, -1, :, -1].sum(-1) > 0)
+
+
+def test_bridge_efficiency_and_null(sim, data):
+    plan = funnel_plan(sim, CUTOFF, CUTOFF + H)
+    par = draw_params(oracle_posterior(sim, data, 20), 20)
+    summ, raw = variance_bridge(par, par, data, plan, plan)
+    for phi in raw["shapley"].values():
+        np.testing.assert_allclose(phi, 0.0, atol=1e-6)
+    cut = (plan * 0.8).astype(int)
+    _, raw = variance_bridge(par, par, data, plan, cut)
+    total = sum(raw["shapley"].values())
+    np.testing.assert_allclose(total, raw["realised_drivers"] - raw["plan"])
+    assert raw["shapley"]["funnel volume"][:, -1].mean() < 0

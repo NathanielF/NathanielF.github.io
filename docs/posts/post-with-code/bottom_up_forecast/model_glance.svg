@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4C72B0"/></marker></defs>
+<rect x="8" y="8" width="944" height="262" rx="12" fill="#EEF3FA" stroke="#4C72B0" stroke-width="1.3"/>
+<rect x="22" y="40" width="300" height="218" rx="12" fill="none" stroke="#4C72B0" stroke-width="1.3"/>
+<rect x="334" y="40" width="282" height="218" rx="12" fill="none" stroke="#4C72B0" stroke-width="1.3"/>
+<rect x="628" y="40" width="312" height="218" rx="12" fill="none" stroke="#4C72B0" stroke-width="1.3"/>
+<ellipse cx="172" cy="100" rx="88.0" ry="23.0" fill="#D9D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="172" y="97.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">conversions N[c,s,τ]</text>
+<text x="172" y="110.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">(uncensored cells)</text>
+<ellipse cx="105" cy="208" rx="75.0" ry="31.0" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="105" y="198.7" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">p[c,s] conversion</text>
+<text x="105" y="211.8" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">anchor + season +</text>
+<text x="105" y="225.1" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">random walk + price</text>
+<ellipse cx="250" cy="208" rx="50.0" ry="22.0" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="250" y="205.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">w[s,τ]</text>
+<text x="250" y="218.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">lag weights</text>
+<path d="M120,177 L150,125" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M242,186 L196,125" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<ellipse cx="410" cy="100" rx="55.0" ry="22.0" fill="#D9D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="410" y="97.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">new logos</text>
+<text x="410" y="110.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">by billing term</text>
+<ellipse cx="545" cy="100" rx="63.0" ry="22.0" fill="#D9D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="545" y="97.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">new-customer MRR</text>
+<text x="545" y="110.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">(sufficient stats)</text>
+<ellipse cx="410" cy="208" rx="50.0" ry="22.0" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="410" y="205.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">θ[s,b]</text>
+<text x="410" y="218.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">billing mix</text>
+<ellipse cx="545" cy="208" rx="55.0" ry="22.0" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="545" y="205.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">ν, ζ, π, σ</text>
+<text x="545" y="218.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">log new MRR</text>
+<path d="M410,186 L410,124" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M545,186 L545,124" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<ellipse cx="682" cy="100" rx="47.0" ry="22.0" fill="#D9D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="682" y="97.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">churned</text>
+<text x="682" y="110.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">logos</text>
+<ellipse cx="682" cy="208" rx="47.0" ry="22.0" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="682" y="205.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">χ, λ, ψ, κ</text>
+<text x="682" y="218.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">churn hazard</text>
+<path d="M682,186 L682,124" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<ellipse cx="785" cy="100" rx="47.0" ry="22.0" fill="#D9D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="785" y="97.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">expansion</text>
+<text x="785" y="110.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">rates</text>
+<ellipse cx="785" cy="208" rx="47.0" ry="22.0" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="785" y="205.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">ε, φ</text>
+<text x="785" y="218.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">expansion</text>
+<path d="M785,186 L785,124" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<ellipse cx="888" cy="100" rx="47.0" ry="22.0" fill="#D9D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="888" y="97.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">contraction</text>
+<text x="888" y="110.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">rates</text>
+<ellipse cx="888" cy="208" rx="47.0" ry="22.0" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="888" y="205.2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">ρ, η</text>
+<text x="888" y="218.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="middle">contraction</text>
+<path d="M888,186 L888,124" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="8" y="290" width="944" height="312" rx="12" fill="#F4F8EF" stroke="#55A868" stroke-width="1.3"/>
+<rect x="23.0" y="330.0" width="104" height="40" rx="2" fill="#FFF7E0" stroke="#555555" stroke-width="1.1"/>
+<text x="75" y="347.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">funnel plan</text>
+<text x="75" y="360.9" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">T[t,s]</text>
+<rect x="171.0" y="330.0" width="118" height="40" rx="9" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="230" y="347.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">in-flight &amp;</text>
+<text x="230" y="360.9" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">new cohorts</text>
+<rect x="351.0" y="330.0" width="118" height="40" rx="9" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="410" y="347.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">new logos</text>
+<text x="410" y="360.9" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">× billing term</text>
+<rect x="510.0" y="330.0" width="100" height="40" rx="9" fill="#DDEFD9" stroke="#555555" stroke-width="1.1"/>
+<text x="560" y="354.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">New</text>
+<rect x="23.0" y="432.0" width="104" height="40" rx="2" fill="#FFF7E0" stroke="#555555" stroke-width="1.1"/>
+<text x="75" y="449.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">book at cutoff</text>
+<text x="75" y="462.9" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">logos &amp; MRR</text>
+<rect x="231.0" y="432.0" width="118" height="40" rx="9" fill="white" stroke="#555555" stroke-width="1.1"/>
+<text x="290" y="449.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">cohort book</text>
+<text x="290" y="462.9" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">A, M per cell</text>
+<rect x="637.0" y="432.0" width="90" height="40" rx="9" fill="#F6D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="682" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">Churn</text>
+<rect x="740.0" y="432.0" width="90" height="40" rx="9" fill="#DDEFD9" stroke="#555555" stroke-width="1.1"/>
+<text x="785" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">Expansion</text>
+<rect x="843.0" y="432.0" width="90" height="40" rx="9" fill="#F6D9D9" stroke="#555555" stroke-width="1.1"/>
+<text x="888" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle">Contraction</text>
+<rect x="525.0" y="534.0" width="270" height="44" rx="9" fill="white" stroke="#222" stroke-width="2.2"/>
+<text x="660" y="553.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#222" text-anchor="middle">End = Begin + New + Expansion</text>
+<text x="660" y="566.9" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#222" text-anchor="middle">− Contraction − Churn</text>
+<path d="M127,350 L170,350" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M290,350 L350,350" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="320.0" y="344.5" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="middle">lag hazard</text>
+<path d="M470,350 L509,350" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="489.5" y="344.5" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="middle">price</text>
+<path d="M395,370 L310,432" fill="none" stroke="#555555" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+<text x="312.5" y="402.5" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="middle">joins the book</text>
+<path d="M127,452 L230,452" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M350,452 L636,452" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M330,472 Q560,498 760,472" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M320,472 Q600,522 872,473" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M575,370 L610,534" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M682,472 L662,534" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M785,472 L730,534" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M888,472 L780,534" fill="none" stroke="#555555" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M525,556 Q330,576 300,473" fill="none" stroke="#555555" stroke-width="1.3" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<text x="372.5" y="540.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="middle">Begin(t+1)</text>
+<path d="M105,239 L205,330" fill="none" stroke="#4C72B0" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrb)"/>
+<path d="M250,230 L245,330" fill="none" stroke="#4C72B0" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrb)"/>
+<path d="M410,230 L410,330" fill="none" stroke="#4C72B0" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrb)"/>
+<path d="M545,230 L560,330" fill="none" stroke="#4C72B0" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrb)"/>
+<path d="M682,230 L682,432" fill="none" stroke="#4C72B0" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrb)"/>
+<path d="M785,230 L785,432" fill="none" stroke="#4C72B0" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrb)"/>
+<path d="M888,230 L888,432" fill="none" stroke="#4C72B0" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrb)"/>
+<text x="480.0" y="28.6" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#4C72B0" text-anchor="middle" stroke="#EEF3FA" stroke-width="6" paint-order="stroke">Fitted in PyMC: one likelihood per block, on history up to the cutoff</text>
+<text x="172.0" y="60.5" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#4C72B0" text-anchor="middle">Conversion &amp; lag</text>
+<text x="475.0" y="60.5" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#4C72B0" text-anchor="middle">Monetization</text>
+<text x="784.0" y="60.5" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#4C72B0" text-anchor="middle">Retention</text>
+<text x="480.0" y="310.6" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#55A868" text-anchor="middle" stroke="#F4F8EF" stroke-width="6" paint-order="stroke">Forward simulation: for each posterior draw, month by month</text>
+</svg>
