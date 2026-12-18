@@ -30,32 +30,29 @@ categories: [bayesian, PyMC, hierarchical models, funnel analysis]
 
 :::: {.columns}
 ::: {.column width="55%"}
-A friend asks me what to read over Christmas.
+
+My favourite book series is *The Malazan Book of the Fallen*: ten books, about three million words, and genuinely excellent.
 
 ::: {.fragment .fade-in}
-My answer is *The Malazan Book of the Fallen*: ten books, about three million words, and genuinely excellent.
+It is impossible to recommend to others. 
 :::
 
 ::: {.fragment .fade-in}
-It is very difficult to recommend because book one, *Gardens of the Moon*, opens mid-war, introduces dozens of characters at once and explains very little.
+The first book, *Gardens of the Moon*, opens mid-war, introduces dozens of characters at once and explains very little. The early books jump between continents and appear to drop characters. It is unforgiving to a new reader.
 :::
 
 ::: {.fragment .fade-in}
-Then book two moves to a different continent with a largely new cast. The early books jump between continents and appear to drop characters. It is unforgiving to a new reader.
+So there are two questions: [__Is it worth persevering?__]{.blue} and [__where is it weakest?__]{.blue}
 :::
 
 ::: {.fragment .fade-in}
-So the question is [__P(my friend finishes | I recommend it)__]{.blue}.
+One hierarchical model answers both, read two ways.
 :::
 :::
 ::: {.column width="45%"}
 ![](images/malazan_covers.jpg)
 :::
 ::::
-
-::: {.notes}
-Set up the decision. I want to recommend something with a large payoff at the end and a known problem at the start. Note the second problem too: book two restarts on a new continent, so a reader who has just learned book one's cast has to learn a new one. That matters later. This is a funnel problem, and the rest of the talk treats it as one.
-:::
 
 
 ## The Series as a Funnel {.smaller}
@@ -152,16 +149,19 @@ $$n_{k+1} \sim \text{NegBin}(n_k \, r_k, \alpha)$$
 
 $r_k$: the share of users at step $k$ who reach step $k+1$.
 
-Each step's rate is estimated relative to the funnel-wide average. A step only shows up as an outlier if the data support it.
+Two parts, two questions:
+
+- [$e^{\mu}$]{.blue}: how good a typical step is. **Should I persevere?**
+- [$\delta_k$]{.blue}: how far step $k$ falls short. **What should we fix?**
 :::
 ::::
 
 ::: {.notes}
-Partial pooling: every step shares a funnel-wide average and can deviate from it. That is the right structure for asking whether one step is unusual. The negative binomial allows book ten to have more ratings than book nine, which it does.
+Partial pooling: every step shares a funnel-wide average and can deviate from it. The model splits the funnel's quality into two parts. Mu is the quality of the funnel as a whole, which is what a reader deciding whether to keep going cares about. The deltas are the step-specific deviations, which is what whoever owns the funnel cares about. The negative binomial allows book ten to have more ratings than book nine, which it does.
 :::
 
 
-## A Hierarchical Model of Step Conversion {.smaller}
+## One Model, Two Reads {.smaller}
 ### Independent vs hierarchical estimates
 
 :::: {.columns}
@@ -170,22 +170,69 @@ Partial pooling: every step shares a funnel-wide average and can deviate from it
 :::
 ::: {.column width="35%"}
 ::: {.fragment .fade-in}
-- Grey: each step on its own. Colour: the hierarchical model, with a funnel average of **0.86**.
+- Grey: each step alone. Colour: pooled towards the funnel average of **0.86**. Onboarding moves **0.63 → 0.75**.
 :::
 ::: {.fragment .fade-in}
-- Steps move towards the average and intervals narrow. Onboarding: **0.63 → 0.75**. Last step: **1.05 → 0.94**.
+- [**Pooled read:**]{.blue} what to expect from the funnel. Pooling helps here.
 :::
 ::: {.fragment .fade-in}
-- Even so: **81%** probability onboarding is below a typical step, **64%** that it is the worst.
-:::
-::: {.fragment .fade-in}
-- Onboarding is worse than typical; the rest of the funnel retains well.
+- [**Independent read:**]{.blue} what users did at each step. Pooling misleads here: it pulls the leak towards the average.
 :::
 :::
 ::::
 
 ::: {.notes}
-Grey bars fit each step independently with the same likelihood; coloured bars are the hierarchical model. The arrows are partial pooling: extreme steps are pulled towards the funnel average and intervals tighten. Onboarding is pulled the furthest, and the model still flags it, so the drop is not just the cost of a long funnel. If asked why we don't pool CSAT the same way: assuming ratings spread normally on the 1–5 scale, each book's mean has a standard error of at most about 0.01 against a spread of 0.17 between books, so pooling wouldn't move them. Next: what we should and should not report.
+Grey bars fit each step independently with the same likelihood; coloured bars are the hierarchical model. The arrows are partial pooling: extreme steps are pulled towards the funnel average and intervals tighten. The point of the slide is that both rows are right, for different questions. If I want to know how good this series is as a sequence of decisions to keep reading, the pooled estimate is better: no single step's noise dominates it. If I want to know where readers actually left, the independent estimate is better: users don't pool, and 39% of them really did leave after book one. If asked why we don't pool CSAT the same way: assuming ratings spread normally on the 1–5 scale, each book's mean has a standard error of at most about 0.01 against a spread of 0.17 between books, so pooling wouldn't move them. Next: the pooled read.
+:::
+
+
+## The Case for Perseverance {.smaller}
+### The pooled read: a good funnel with a bad door
+
+:::: {.columns}
+::: {.column width="62%"}
+![](images/perseverance_curve.png)
+:::
+::: {.column width="38%"}
+::: {.fragment .fade-in}
+- A typical step keeps **86%** of its users (94% HDI: 77%–97%). **90%** probability it keeps more than 80%.
+:::
+::: {.fragment .fade-in}
+- The chance of reaching checkout rises with every stage reached: **27%** from book one, **50%** from book four, **73%** from book seven.
+:::
+::: {.fragment .fade-in}
+- The hazard is front-loaded. A reader who gets through the early books is in a funnel that holds on to them.
+:::
+:::
+::::
+
+::: {.notes}
+This is the statistical case for telling my friend to keep going. The funnel-wide conversion is high and we are fairly sure of it. The curve is the chance of finishing given how far you've got, computed from the hierarchical model by multiplying step conversions from that stage onwards. It climbs steadily: past book three, finishing is better than a coin flip. The intervals are wide because nine steps compound, so I quote the shape more than the points. Caveat: this is the population of raters, not my friend, and the readers who stay are the ones who liked it. Next: the independent read.
+:::
+
+
+## The Case for Improvement {.smaller}
+### The independent read: where the users leave
+
+:::: {.columns}
+::: {.column width="62%"}
+![](images/attrition_share.png)
+:::
+::: {.column width="38%"}
+::: {.fragment .fade-in}
+- **52%** of all users lost are lost at onboarding, and **68%** within the first two steps.
+:::
+::: {.fragment .fade-in}
+- Fitted independently, onboarding converts **0.63**, with **84%** probability it is the worst step (**64%** after pooling).
+:::
+::: {.fragment .fade-in}
+- If onboarding converted like a typical step, end-to-end conversion would go from **25%** to **35%** (94% HDI: 28%–40%): about **40%** more users at checkout.
+:::
+:::
+::::
+
+::: {.notes}
+Same data, other question. Half of everyone who drops out does so at the first step, and two thirds in the first two. The independent model is surer than the pooled one that onboarding is the worst step, because nothing is pulling it towards the average. The counterfactual keeps the observed conversion from book two to the end and swaps onboarding for a draw of the model's typical step. That is the size of the prize for fixing the door, and it is not a causal estimate: it assumes the readers rescued at onboarding would then behave like the ones who currently get through. Next: what I'd tell my friend.
 :::
 
 
@@ -195,10 +242,10 @@ Grey bars fit each step independently with the same likelihood; coloured bars ar
 :::: {.columns}
 ::: {.column width="55%"}
 ::: {.fragment .fade-in}
-- **Users don't pool.** Onboarding is the weakest step even after partial pooling. Report the raw **39%** drop, not the pooled **0.75**: pooling says how sure we are a step is weak, not that it is less weak.
+- **For the reader, pool.** A typical step keeps **86%** of users, and the odds of finishing improve with every book. Persevere.
 :::
 ::: {.fragment .fade-in}
-- **From book one, 27%** reach checkout (94% HDI: 10%–46%).
+- **For the funnel, don't pool.** Report the raw **39%** drop, not the pooled **0.75**. Half of all losses happen there, and fixing it is worth about **40%** more finishers.
 :::
 ::: {.fragment .fade-in}
 - **Book two is a second onboarding.** It moves to a new continent with a largely new cast, and it has the second-lowest CSAT (**4.28**) and the second-largest drop (**20%**).
@@ -218,7 +265,7 @@ One onboarding instead of two. Goodreads can't estimate the effect, because peop
 ::::
 
 ::: {.notes}
-Three findings, one recommendation. First, don't quote the pooled number for onboarding: users left at the raw rate. Second, starting at book one, about one in four reach the end. Third, book two restarts the reader on a new continent and on every metric it's the second-worst stage, so it behaves like a second onboarding. Hence the recommendation: start there, and go back to Gardens of the Moon before book three, which returns to its continent and cast. Erikson's own preface to the 2007 reissue warned readers they'd love it or hate it with no middle ground; the data agree, and say the hating happens at the onboarding stages. Then the black slide.
+Three findings, one recommendation. First, the pooled read is the case for perseverance: the funnel as a whole is good, and the further you get the likelier you are to finish. Second, the independent read is the case for improvement: don't quote the pooled number for onboarding, because users left at the raw rate, and that one step is half the problem. Third, book two restarts the reader on a new continent and on every metric it's the second-worst stage, so it behaves like a second onboarding. Hence the recommendation: start there, and go back to Gardens of the Moon before book three, which returns to its continent and cast. Erikson's own preface to the 2007 reissue warned readers they'd love it or hate it with no middle ground; the data agree, and say the hating happens at the onboarding stages. Then the black slide.
 :::
 
 
