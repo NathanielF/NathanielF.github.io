@@ -5,6 +5,7 @@ project:
     - "*.qmd"
     - "*.md"
     - "!deprecated/"
+    - "!posts/post-with-code/TransformativeChoice/"
 
 execute:
   freeze: auto
